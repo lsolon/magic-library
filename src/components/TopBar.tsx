@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { safeAvatar } from '../lib/avatars';
 import { cn } from '../lib/utils';
 import { useBand } from '../lib/useBand';
+import { APP_NAME } from '../lib/brand';
 
 export function TopBar(props: any) {
   const { user, userAvatar, logout } = useAuth();
@@ -42,7 +43,7 @@ export function TopBar(props: any) {
                 alt="Logo" 
                 className="h-8 w-auto" 
               />
-              Magic Library
+              {APP_NAME}
             </h1>
           </Link>
         </div>

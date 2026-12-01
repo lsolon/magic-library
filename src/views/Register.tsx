@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Sparkles, Mail, Lock, User as UserIcon, LogIn, UserPlus } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { APP_NAME } from '../lib/brand';
 
 export default function Register() {
   const [isLogin, setIsLogin] = useState(false);
@@ -87,7 +88,7 @@ export default function Register() {
             />
             <Sparkles className="absolute -top-2 -right-2 w-6 h-6 text-secondary fill-secondary pulse-anim" />
           </div>
-          <h1 className="font-headline-lg text-primary">Magic Library</h1>
+          <h1 className="font-headline-lg text-primary">{APP_NAME}</h1>
           <p className="font-body-md text-on-surface-variant mt-2">
             {isLogin ? 'Bem-vindo de volta, explorador!' : 'Crie sua conta para começar a aventura!'}
           </p>

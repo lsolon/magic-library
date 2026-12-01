@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Sparkles, User as UserIcon } from 'lucide-react';
+import { APP_NAME } from '../lib/brand';
 
 export default function SetupProfile() {
   const { completeProfile } = useAuth();
@@ -45,7 +46,7 @@ export default function SetupProfile() {
           </div>
           <h1 className="font-headline-lg text-primary">Quase lá!</h1>
           <p className="font-body-md text-on-surface-variant mt-2">
-            Como você quer ser chamado na Magic Library?
+            Como você quer ser chamado na {APP_NAME}?
           </p>
         </div>
 

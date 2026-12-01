@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Sparkles } from 'lucide-react';
 import { TopBar } from '../components/TopBar';
+import { APP_NAME } from '../lib/brand';
 
 export default function SubscriptionSuccess() {
   return (
@@ -18,7 +19,7 @@ export default function SubscriptionSuccess() {
         
         <h1 className="text-3xl font-headline-xl text-primary mb-4 z-10 relative">Pagamento Aprovado!</h1>
         <p className="text-lg text-on-surface-variant mb-8 z-10 relative">
-          Sua assinatura mágica foi ativada com sucesso. Obrigado por apoiar a Magic Library!
+          Sua assinatura mágica foi ativada com sucesso. Obrigado por apoiar a {APP_NAME}!
         </p>
         
         <Link 
