@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { authFetch } from '../lib/api';
 import { TopBar } from '../components/TopBar';
 import { BottomNav } from '../components/BottomNav';
+import { APP_NAME } from '../lib/brand';
 
 export default function Subscription() {
   const { user, isTrialExpired, trialDaysLeft, isSubscribed } = useAuth();
@@ -49,7 +50,7 @@ export default function Subscription() {
             <Crown className="w-12 h-12 text-tertiary mx-auto mb-4 float-anim" />
             <h2 className="text-3xl font-bold text-on-surface mb-2">Você é um Assinante!</h2>
             <p className="text-lg text-on-surface-variant font-medium max-w-lg mx-auto">
-              Obrigado por apoiar a Magic Library! Seu passe livre para explorar todos os mundos literários já está ativo.
+              Obrigado por apoiar a {APP_NAME}! Seu passe livre para explorar todos os mundos literários já está ativo.
             </p>
           </div>
         ) : isTrialExpired ? (

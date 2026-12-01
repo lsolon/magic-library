@@ -48,6 +48,13 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       {
+        // Build da escola: título e prévia social com o nome "Biblioteca Mítica".
+        name: 'school-brand-html',
+        transformIndexHtml(html: string) {
+          return school ? html.replace(/Magic Library/g, 'Biblioteca Mítica') : html;
+        },
+      },
+      {
         // Gera version.json no build, para conferir o que está no ar:
         // https://approutinetech.com.br/magic-library/version.json
         name: 'emit-version-json',
