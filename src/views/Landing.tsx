@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { BookOpen, Sparkles, Shield, Compass, Star, ChevronRight, Users, Crown } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { VersionBadge } from '../components/VersionBadge';
-import { APP_NAME } from '../lib/brand';
+import { APP_NAME, LOGO_URL } from '../lib/brand';
 
 export default function Landing() {
   const { user } = useAuth();
@@ -30,7 +30,7 @@ export default function Landing() {
           <img 
             alt={`${APP_NAME} Logo`} 
             className="w-12 h-12 rounded-full shadow-md border-2 border-primary-container" 
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDva-qK4dyshafW3iHriK_oaoWDV0E5SDZxy3pRs9l10h-O-HsKPwBuNWz4Prq3eOOaSdnkLKpNrmXPhgq97ixztTflLeRNdKbmsb26CcgaTduzvAetWhhndOzY_Lzi4kE-YnxIfiohbpM6LGc-h1go6Xb-IwyzmGtQx2D0B_Z5Eg1jSJR4tTUZ-c91HTq35mzNbENb7_7UeeFiL3Xy1TXAC5OYV4KGNKHa8SJlmnnt_Xz9oUkgLRpTr8qgTEN3Rnk4yAhoWV3WwlNA" 
+            src={LOGO_URL} 
           />
           <span className="font-headline-lg-mobile text-primary drop-shadow-sm font-bold text-2xl">{APP_NAME}</span>
         </div>
