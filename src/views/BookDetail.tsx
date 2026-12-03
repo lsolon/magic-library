@@ -18,7 +18,7 @@ import { BookCoverCard } from '../components/BookCoverCard';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../lib/utils';
 import { sharingPaused } from '../lib/family';
-import { APP_NAME } from '../lib/brand';
+import { APP_NAME, LOGO_URL } from '../lib/brand';
 
 export default function BookDetail() {
   const { id } = useParams<{ id: string }>();
@@ -295,7 +295,7 @@ export default function BookDetail() {
             <img 
               alt="Logo" 
               className="w-10 h-10 rounded-full shadow-sm" 
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuDva-qK4dyshafW3iHriK_oaoWDV0E5SDZxy3pRs9l10h-O-HsKPwBuNWz4Prq3eOOaSdnkLKpNrmXPhgq97ixztTflLeRNdKbmsb26CcgaTduzvAetWhhndOzY_Lzi4kE-YnxIfiohbpM6LGc-h1go6Xb-IwyzmGtQx2D0B_Z5Eg1jSJR4tTUZ-c91HTq35mzNbENb7_7UeeFiL3Xy1TXAC5OYV4KGNKHa8SJlmnnt_Xz9oUkgLRpTr8qgTEN3Rnk4yAhoWV3WwlNA" 
+              src={LOGO_URL} 
             />
             <span className="font-headline-lg-mobile text-primary drop-shadow-sm">{APP_NAME}</span>
           </div>
