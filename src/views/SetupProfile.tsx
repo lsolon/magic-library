@@ -9,7 +9,6 @@ export default function SetupProfile() {
   const navigate = useNavigate();
   
   const [name, setName] = useState('');
-  const [realName, setRealName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -18,7 +17,7 @@ export default function SetupProfile() {
     try {
       setError('');
       setIsLoading(true);
-      await completeProfile(name, realName);
+      await completeProfile(name);
       navigate('/dashboard', { replace: true });
     } catch (err: any) {
       setError(err.message || 'Erro ao configurar perfil.');
@@ -77,20 +76,6 @@ export default function SetupProfile() {
               <p className="text-[11px] text-on-surface-variant px-1 font-medium">
                 ⚠️ Este nome é exclusivo e <span className="text-primary font-bold">não poderá ser alterado</span>.
               </p>
-            </div>
-
-            <div className="relative">
-              <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-primary">
-                <UserIcon className="w-5 h-5" />
-              </div>
-              <input 
-                type="text" 
-                placeholder="Seu Nome Real" 
-                value={realName}
-                onChange={(e) => setRealName(e.target.value)}
-                required
-                className="w-full bg-surface-container-highest border-2 border-surface-variant rounded-xl py-3 pl-12 pr-4 font-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary-container/30 transition-all"
-              />
             </div>
 
             <button 

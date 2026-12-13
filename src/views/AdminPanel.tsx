@@ -122,7 +122,6 @@ export default function AdminPanel() {
                   <div className="flex-1">
                     <h3 className="font-bold text-on-surface text-lg">{u.displayName}</h3>
                     <div className="text-sm font-medium text-on-surface-variant flex items-center gap-4 mt-1">
-                      <span>Nome Real: {u.realName || 'Não informado'}</span>
                       <span className="flex items-center gap-1"><Star className="w-3.5 h-3.5 text-secondary" /> Nível {u.level || 1}</span>
                     </div>
                     <label className="text-xs text-on-surface-variant mt-2 flex items-center gap-2">
@@ -172,7 +171,6 @@ export default function AdminPanel() {
                 <div key={log.id} className="bg-surface flex flex-col md:flex-row md:items-center justify-between p-4 rounded-2xl border border-surface-variant/30 text-sm">
                   <div className="flex flex-col">
                     <span className="font-bold text-on-surface">{log.displayName || 'Usuário Desconhecido'}</span>
-                    <span className="text-on-surface-variant/70 text-xs">{log.email}</span>
                   </div>
                   <div className="flex items-center gap-2 text-on-surface-variant mt-2 md:mt-0 font-mono bg-surface-container-highest px-3 py-1 rounded-lg">
                     <Clock className="w-3.5 h-3.5" />

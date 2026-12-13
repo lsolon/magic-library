@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Check, Sparkles, Star, Zap, Crown, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { authFetch } from '../lib/api';
@@ -100,7 +100,6 @@ export default function Subscription() {
             <ul className="space-y-4 mb-8 flex-1 text-on-surface">
               <li className="flex items-center gap-3"><Check className="text-tertiary w-5 h-5 flex-shrink-0" /> Livros ilimitados na estante</li>
               <li className="flex items-center gap-3"><Check className="text-tertiary w-5 h-5 flex-shrink-0" /> Inteligência Artificial (5/dia)</li>
-              <li className="flex items-center gap-3"><Check className="text-tertiary w-5 h-5 flex-shrink-0" /> Avatares Mágicos Gerados</li>
               <li className="flex items-center gap-3"><Check className="text-tertiary w-5 h-5 flex-shrink-0" /> Trocas P2P de livros</li>
             </ul>
             <button 
@@ -133,7 +132,7 @@ export default function Subscription() {
               <li className="flex items-center gap-3"><Check className="text-tertiary w-5 h-5 flex-shrink-0" /> Todos os recursos do Mensal</li>
               <li className="flex items-center gap-3"><Check className="text-tertiary w-5 h-5 flex-shrink-0" /> Símbolo Exclusivo de Grão-Mestre</li>
               <li className="flex items-center gap-3"><Check className="text-tertiary w-5 h-5 flex-shrink-0" /> Destaque nas Trocas P2P</li>
-              <li className="flex items-center gap-3"><Check className="text-tertiary w-5 h-5 flex-shrink-0" /> 15% de desconto (2 meses grátis)</li>
+              <li className="flex items-center gap-3"><Check className="text-tertiary w-5 h-5 flex-shrink-0" /> 15% de desconto (comparado ao mensal)</li>
             </ul>
             <button 
               onClick={() => handleSubscribe('annual')}
@@ -153,7 +152,7 @@ export default function Subscription() {
         </div>
         
         <div className="text-center pt-8 pb-4">
-           <p className="text-sm text-on-surface-variant">Pagamento seguro processado via Mercado Pago.</p>
+           <p className="text-sm text-on-surface-variant">Pagamento único pelo Mercado Pago, sem renovação automática. Você pode desistir em até 7 dias e receber o valor de volta. <Link to="/reembolso" className="underline text-primary">Como funciona</Link></p>
         </div>
       </main>
 

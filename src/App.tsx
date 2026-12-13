@@ -15,6 +15,10 @@ import AddBook from './views/AddBook';
 import Landing from './views/Landing';
 import SetupProfile from './views/SetupProfile';
 import Maintenance from './views/Maintenance';
+import Legal from './views/Legal';
+import Consent from './views/Consent';
+import MyData from './views/MyData';
+import { CookieBanner } from './components/CookieBanner';
 import { useIsTeacher, useIsGuardian } from './lib/useRole';
 
 const GuardianPanel = React.lazy(() => import('./views/GuardianPanel'));
@@ -38,7 +42,7 @@ function SchoolHome() {
 const MAINTENANCE_MODE = false;
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user, needsProfileSetup, loading } = useAuth();
+  const { user, needsProfileSetup, needsConsent, loading } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -49,7 +53,12 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
     return <Navigate to="/register" replace />;
   }
 
-  if (needsProfileSetup && location.pathname !== '/setup-profile') {
+  // Sem o aceite da versão atual, nada do app abre (as demonstrações não coletam dados).
+  if (needsConsent && location.pathname !== '/consent') {
+    return <Navigate to="/consent" replace />;
+  }
+
+  if (needsProfileSetup && !needsConsent && location.pathname !== '/setup-profile') {
     return <Navigate to="/setup-profile" replace />;
   }
 
@@ -69,6 +78,13 @@ export default function App() {
           {TeacherPanel && <Route path="/professor" element={<ProtectedRoute><React.Suspense fallback={null}><TeacherPanel /></React.Suspense></ProtectedRoute>} />}
           <Route path="/responsavel" element={<ProtectedRoute><React.Suspense fallback={null}><GuardianPanel /></React.Suspense></ProtectedRoute>} />
           <Route path="/register" element={<Register />} />
+          <Route path="/termos" element={<Legal page="termos" />} />
+          <Route path="/privacidade" element={<Legal page="privacidade" />} />
+          <Route path="/reembolso" element={<Legal page="reembolso" />} />
+          <Route path="/fornecedores" element={<Legal page="fornecedores" />} />
+          <Route path="/denuncia" element={<Legal page="denuncia" />} />
+          <Route path="/consent" element={<ProtectedRoute><Consent /></ProtectedRoute>} />
+          <Route path="/meus-dados" element={<ProtectedRoute><MyData /></ProtectedRoute>} />
           <Route path="/setup-profile" element={<ProtectedRoute><SetupProfile /></ProtectedRoute>} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/book/:id" element={<ProtectedRoute><BookDetail /></ProtectedRoute>} />
@@ -82,6 +98,7 @@ export default function App() {
           <Route path="/subscription-success" element={<ProtectedRoute><SubscriptionSuccess /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        <CookieBanner />
       </Router>
       {DemoSwitcher && <React.Suspense fallback={null}><DemoSwitcher /></React.Suspense>}
     </AuthProvider>

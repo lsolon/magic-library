@@ -1,3 +1,6 @@
+import { ConsentFields } from '../components/ConsentFields';
+import { LegalFooter } from '../components/LegalFooter';
+import { EMPTY_CONSENT, consentError, holdConsent, dropHeldConsent } from '../lib/consent';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Sparkles, Mail, Lock, User as UserIcon, LogIn, UserPlus } from 'lucide-react';
@@ -9,7 +12,7 @@ export default function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
-  const [realName, setRealName] = useState('');
+  const [consent, setConsent] = useState(EMPTY_CONSENT);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   
@@ -25,13 +28,20 @@ export default function Register() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    if (!isLogin) {
+      const problem = consentError(consent);
+      if (problem) return setError(problem);
+      holdConsent(consent);
+    } else {
+      dropHeldConsent();
+    }
     setIsLoading(true);
 
     try {
       if (isLogin) {
         await loginWithEmail(email, password);
       } else {
-        await registerWithEmail(email, password, name, realName);
+        await registerWithEmail(email, password, name);
       }
       navigate('/dashboard');
     } catch (err: any) {
@@ -55,6 +65,13 @@ export default function Register() {
 
   const handleGoogleLogin = async () => {
     setError('');
+    if (!isLogin) {
+      const problem = consentError(consent);
+      if (problem) return setError(problem);
+      holdConsent(consent);
+    } else {
+      dropHeldConsent();
+    }
     setIsLoading(true);
     try {
       await signInWithGoogle();
@@ -125,19 +142,6 @@ export default function Register() {
                   </p>
                 </div>
 
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-primary">
-                    <UserIcon className="w-5 h-5" />
-                  </div>
-                  <input 
-                    type="text" 
-                    placeholder="Seu Nome Real" 
-                    value={realName}
-                    onChange={(e) => setRealName(e.target.value)}
-                    required={!isLogin}
-                    className="w-full bg-surface-container-highest border-2 border-surface-variant rounded-xl py-3 pl-12 pr-4 font-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary-container/30 transition-all"
-                  />
-                </div>
               </>
             )}
 
@@ -168,6 +172,8 @@ export default function Register() {
                 className="w-full bg-surface-container-highest border-2 border-surface-variant rounded-xl py-3 pl-12 pr-4 font-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary-container/30 transition-all"
               />
             </div>
+
+            {!isLogin && <ConsentFields value={consent} onChange={setConsent} />}
 
             <button 
               type="submit" 
@@ -210,11 +216,7 @@ export default function Register() {
           </button>
         </p>
 
-        {!isLogin && (
-          <p className="text-center mt-4 text-xs font-body-md text-on-surface-variant opacity-70">
-            * Para usar email/senha, lembre-se de ativá-lo no console do Firebase!
-          </p>
-        )}
+        <LegalFooter />
       </div>
     </div>
   );

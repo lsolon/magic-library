@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { User, Sparkles, Award, Star, Shield, Save, Camera, ArrowLeft, Lock, Trash2, AlertTriangle, Book, Flame, Timer, Package, Crown, Compass, Calendar, Handshake } from 'lucide-react';
@@ -20,7 +21,6 @@ export default function Profile() {
   const navigate = useNavigate();
 
   const [displayName, setDisplayName] = useState('');
-  const [realName, setRealName] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
   const [magicalTitle, setMagicalTitle] = useState('Explorador(a) de Mundos');
   const [favoriteGenres, setFavoriteGenres] = useState('Fantasia, Aventura, Mistério');
@@ -60,7 +60,6 @@ export default function Profile() {
     async function fetchUserData() {
       if (!user) return;
       setDisplayName(user.displayName || '');
-      setRealName(user.displayName || '');
       setAvatarUrl(safeAvatar(null, user.uid));
 
       try {
@@ -74,7 +73,6 @@ export default function Profile() {
         if (userSnap.exists()) {
           const data = userSnap.data();
           if (data.displayName) setDisplayName(data.displayName);
-          if (data.realName) setRealName(data.realName);
           setAvatarUrl(safeAvatar(data.avatarUrl, user.uid));
           if (data.magicalTitle) setMagicalTitle(data.magicalTitle);
           if (data.favoriteGenres) setFavoriteGenres(data.favoriteGenres);
@@ -99,7 +97,6 @@ export default function Profile() {
       const userRef = doc(db, 'users', user.uid);
       await setDoc(userRef, {
         avatarUrl: safeAvatar(avatarUrl, user.uid),
-        realName,
         magicalTitle,
         favoriteGenres,
         bio,
@@ -171,7 +168,6 @@ export default function Profile() {
               </div>
 
               <h3 className="font-headline-md text-primary font-bold mb-0.5">{displayName || 'Explorador(a) de Mundos'}</h3>
-              <p className="font-body-xs text-on-surface-variant font-medium mb-2">Nome Real: <span className="text-on-surface">{realName || 'Não informado'}</span></p>
               <p className="font-label-md text-secondary px-3 py-1 bg-secondary-container/40 rounded-full mb-3 inline-block font-semibold">
                 {magicalTitle}
               </p>
@@ -320,18 +316,6 @@ export default function Profile() {
               </div>
 
               <div>
-                <label className="block font-label-md text-on-surface mb-2">Nome Real</label>
-                <input
-                  type="text"
-                  value={realName}
-                  onChange={(e) => setRealName(e.target.value)}
-                  required
-                  className="w-full px-4 py-3 rounded-xl bg-surface border border-surface-variant focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none font-body-md transition-all"
-                  placeholder="Seu nome real"
-                />
-              </div>
-
-              <div>
                 <label className="block font-label-md text-on-surface mb-2">Título Mágico</label>
                 <select
                   value={magicalTitle}
@@ -401,6 +385,8 @@ export default function Profile() {
                   <Trash2 className="w-4 h-4" />
                   <span>{isClearingData ? 'Limpando...' : 'Limpar Meus Dados'}</span>
                 </button>
+
+                <Link to="/meus-dados" className="text-center underline text-primary font-bold">Baixar meus dados ou excluir a conta</Link>
 
               </div>
             </div>

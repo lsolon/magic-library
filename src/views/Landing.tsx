@@ -1,3 +1,4 @@
+import { LegalFooter } from '../components/LegalFooter';
 import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BookOpen, Sparkles, Shield, Compass, Star, ChevronRight, Users, Crown } from 'lucide-react';
@@ -154,7 +155,7 @@ export default function Landing() {
               <ul className="space-y-4 mb-8 flex-1 text-on-surface">
                 <li className="flex items-center gap-3"><div className="bg-tertiary/20 p-1 rounded-full"><Sparkles className="text-tertiary w-4 h-4" /></div> Todos os recursos do plano mensal</li>
                 <li className="flex items-center gap-3"><div className="bg-tertiary/20 p-1 rounded-full"><Sparkles className="text-tertiary w-4 h-4" /></div> Símbolo Exclusivo de Grão-Mestre</li>
-                <li className="flex items-center gap-3"><div className="bg-tertiary/20 p-1 rounded-full"><Sparkles className="text-tertiary w-4 h-4" /></div> 2 meses gratuitos garantidos</li>
+                <li className="flex items-center gap-3"><div className="bg-tertiary/20 p-1 rounded-full"><Sparkles className="text-tertiary w-4 h-4" /></div> 15% de desconto em relação ao mensal</li>
               </ul>
               <Link 
                 to="/register"
@@ -205,6 +206,7 @@ export default function Landing() {
 
         </div>
       </main>
+      <LegalFooter className="relative z-10" />
       <VersionBadge className="relative z-10 pb-6" />
     </div>
   );

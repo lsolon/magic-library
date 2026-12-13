@@ -11,7 +11,7 @@ const mk = (id: string | null) => {
   if (!u) return null;
   return {
     uid: u.uid, displayName: u.displayName, email: u.email, photoURL: null, emailVerified: false,
-    getIdToken: async () => 'demo-token'
+    getIdToken: async () => 'demo-token', delete: async () => setUser(null)
   };
 };
 let current: any = (() => { try { return mk(localStorage.getItem(USER_KEY) ?? DEFAULT_ID); } catch { return mk(DEFAULT_ID); } })();

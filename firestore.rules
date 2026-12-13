@@ -109,7 +109,7 @@ service cloud.firestore {
             || avatarOk(request.resource.data))
         // savedAvatars (legado do gerador de avatar) não pode mais ser gravado
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['savedAvatars']);
-      allow delete: if false;
+      allow delete: if signedIn() && request.auth.uid == userId;
     }
 
     // Apelidos: registro mínimo { uid, displayName }. Garante apelido único e permite
@@ -120,7 +120,8 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['uid', 'displayName'])
         && request.resource.data.uid == request.auth.uid;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     // Livros: qualquer logado pode criar (como dono) e atualizar (empréstimo/
@@ -216,6 +217,15 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberDetails'])
           && request.resource.data.members == resource.data.members.concat([request.auth.uid])
           && request.resource.data.memberDetails.size() == resource.data.get('memberDetails', []).size() + 1)
+        ||
+        // sair do grupo: tira só a si mesmo (usado na exclusão da conta)
+        (request.auth.uid in resource.data.members
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberDetails'])
+          && !(request.auth.uid in request.resource.data.members)
+          && request.resource.data.members.size() == resource.data.members.size() - 1
+          && resource.data.members.hasAll(request.resource.data.members)
+          && resource.data.get('memberDetails', []).hasAll(request.resource.data.memberDetails)
+          && request.resource.data.memberDetails.size() >= resource.data.get('memberDetails', []).size() - 1)
       );
 
       allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
@@ -349,7 +359,27 @@ service cloud.firestore {
     // Logs de acesso: qualquer logado grava o próprio; só o admin lê.
     match /access_logs/{logId} {
       allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
-      allow read: if isAdmin();
+      allow read: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Registro do aceite dos termos (um por versão). Não pode ser apagado; só o marketing muda.
+    match /consent_records/{recordId} {
+      // get de um registro que ainda não existe também precisa ser permitido ao dono
+      allow get: if signedIn() && (recordId.split('_')[0] == request.auth.uid || isAdmin());
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['userId', 'version', 'ageGroup', 'guardianName', 'guardianEmail', 'marketing', 'acceptedAt'])
+        && request.resource.data.userId == request.auth.uid
+        && recordId == request.auth.uid + '_' + request.resource.data.version
+        && request.resource.data.ageGroup in ['crianca', 'adolescente', 'adulto']
+        && (request.resource.data.ageGroup == 'adulto'
+            || (request.resource.data.guardianName.size() > 0 && request.resource.data.guardianEmail.size() > 0))
+        && request.resource.data.marketing is bool
+        && request.resource.data.acceptedAt == request.time;
+      allow update: if signedIn() && resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['marketing', 'marketingUpdatedAt'])
+        && request.resource.data.marketing is bool;
+      allow delete: if false;
     }
   }
 }

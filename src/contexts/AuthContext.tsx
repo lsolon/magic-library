@@ -1,3 +1,4 @@
+import { ensureConsent } from '../lib/consent';
 import { defaultAvatarFor, safeAvatar } from '../lib/avatars';
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { 
@@ -20,15 +21,17 @@ interface AuthContextType {
   userAvatar: string;
   loading: boolean;
   needsProfileSetup: boolean;
+  needsConsent: boolean;
+  acceptedConsent: () => void;
   isTrialExpired: boolean;
   trialDaysLeft: number;
   isSubscribed: boolean;
   band: BandId;
   signInWithGoogle: () => Promise<void>;
-  registerWithEmail: (email: string, password: string, name: string, realName: string) => Promise<void>;
+  registerWithEmail: (email: string, password: string, name: string) => Promise<void>;
   loginWithEmail: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
-  completeProfile: (name: string, realName: string) => Promise<void>;
+  completeProfile: (name: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -39,6 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const [needsProfileSetup, setNeedsProfileSetup] = useState(false);
+  const [needsConsent, setNeedsConsent] = useState(false);
   const [isTrialExpired, setIsTrialExpired] = useState(false);
   const [trialDaysLeft, setTrialDaysLeft] = useState(30);
   const [isSubscribed, setIsSubscribed] = useState(false);
@@ -53,7 +57,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let unsubscribeDoc: (() => void) | undefined = undefined;
 
-    const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribeAuth = onAuthStateChanged(auth, async (currentUser) => {
+      // Confere o aceite antes de liberar as telas e de registrar qualquer acesso.
+      let consented = true;
+      if (currentUser && !__DEMO__) {
+        consented = await ensureConsent(currentUser.uid).catch((err) => {
+          console.error('Error checking consent:', err);
+          return false;
+        });
+      }
+      setNeedsConsent(!consented);
       setUser(currentUser);
       if (unsubscribeDoc) {
         unsubscribeDoc();
@@ -62,14 +75,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (currentUser) {
         // Record access log
-        if (!sessionStorage.getItem('access_recorded_' + currentUser.uid)) {
+        if (consented && !sessionStorage.getItem('access_recorded_' + currentUser.uid)) {
           sessionStorage.setItem('access_recorded_' + currentUser.uid, 'true');
           addDoc(collection(db, 'access_logs'), {
             userId: currentUser.uid,
-            email: currentUser.email,
             displayName: currentUser.displayName,
-            accessedAt: serverTimestamp(),
-            userAgent: navigator.userAgent
+            accessedAt: serverTimestamp()
           }).catch(err => console.error("Error logging access", err));
         }
 
@@ -139,7 +150,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const createUserDocument = async (user: User, displayName?: string | null, realName?: string | null) => {
+  const createUserDocument = async (user: User, displayName?: string | null) => {
     const userRef = doc(db, 'users', user.uid);
     const userDoc = await getDoc(userRef);
 
@@ -147,7 +158,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const defaultAvatar = defaultAvatarFor(user.uid);
       await setDoc(userRef, {
         displayName: displayName || user.displayName || 'Novo(a) Explorador(a) de Mundos',
-        realName: realName || user.displayName || 'Explorador(a) de Mundos',
         avatarUrl: defaultAvatar,
         level: 1,
         xp: 0,
@@ -159,14 +169,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const completeProfile = async (name: string, realName: string) => {
+  const completeProfile = async (name: string) => {
     if (!user) throw new Error("Usuário não autenticado");
     
     const trimmedName = name.trim();
-    const trimmedRealName = realName.trim();
 
     if (!trimmedName) throw new Error('O nome de exibição é obrigatório.');
-    if (!trimmedRealName) throw new Error('O nome real é obrigatório.');
 
     try {
       await claimUsername(user.uid, trimmedName);
@@ -178,7 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     await updateProfile(user, { displayName: trimmedName });
-    await createUserDocument(user, trimmedName, trimmedRealName);
+    await createUserDocument(user, trimmedName);
   };
 
   const signInWithGoogle = async () => {
@@ -186,14 +194,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await signInWithPopup(auth, provider);
   };
 
-  const registerWithEmail = async (email: string, password: string, name: string, realName: string) => {
+  const registerWithEmail = async (email: string, password: string, name: string) => {
     const trimmedName = name.trim();
-    const trimmedRealName = realName.trim();
     if (!trimmedName) {
       throw new Error('O nome de exibição é obrigatório.');
-    }
-    if (!trimmedRealName) {
-      throw new Error('O nome real é obrigatório.');
     }
 
     const result = await createUserWithEmailAndPassword(auth, email, password);
@@ -210,7 +214,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw err;
     }
     await updateProfile(result.user, { displayName: trimmedName });
-    await createUserDocument(result.user, trimmedName, trimmedRealName);
+    await createUserDocument(result.user, trimmedName);
   };
 
   const loginWithEmail = async (email: string, password: string) => {
@@ -222,7 +226,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, userAvatar, loading, needsProfileSetup, isTrialExpired, trialDaysLeft, isSubscribed, band, signInWithGoogle, registerWithEmail, loginWithEmail, logout, completeProfile }}>
+    <AuthContext.Provider value={{ user, userAvatar, loading, needsConsent, acceptedConsent: () => setNeedsConsent(false), needsProfileSetup, isTrialExpired, trialDaysLeft, isSubscribed, band, signInWithGoogle, registerWithEmail, loginWithEmail, logout, completeProfile }}>
       {!loading && children}
     </AuthContext.Provider>
   );

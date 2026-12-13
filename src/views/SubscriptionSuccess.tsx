@@ -19,7 +19,7 @@ export default function SubscriptionSuccess() {
         
         <h1 className="text-3xl font-headline-xl text-primary mb-4 z-10 relative">Pagamento Aprovado!</h1>
         <p className="text-lg text-on-surface-variant mb-8 z-10 relative">
-          Sua assinatura mágica foi ativada com sucesso. Obrigado por apoiar a {APP_NAME}!
+          Obrigado por apoiar a {APP_NAME}! A liberação do plano é feita pela nossa equipe. Se ela não aparecer em 1 dia útil, escreva para contato@approutinetech.com.br.
         </p>
         
         <Link 
