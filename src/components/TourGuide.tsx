@@ -3,12 +3,13 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Sparkles, BookOpen, Compass, Users, X, ChevronRight } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { APP_NAME } from '../lib/brand';
+import { Mascot } from './Mascot';
 
 const steps = [
   {
     title: `Bem-vindo à ${APP_NAME}! 🌟`,
     description: 'Aqui, cada livro é uma porta para um novo mundo. Prepare-se para embarcar em grandes aventuras literárias!',
-    icon: <Sparkles className="w-16 h-16 text-secondary fill-secondary pulse-anim" />
+    icon: __SCHOOL__ ? <Mascot size={96} /> : <Sparkles className="w-16 h-16 text-secondary fill-secondary pulse-anim" />
   },
   {
     title: 'Sua Estante Mágica 📚',
