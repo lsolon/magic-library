@@ -3,13 +3,12 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Sparkles, BookOpen, Compass, Users, X, ChevronRight } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { APP_NAME } from '../lib/brand';
-import { Mascot } from './Mascot';
 
 const steps = [
   {
     title: `Bem-vindo à ${APP_NAME}! 🌟`,
     description: 'Aqui, cada livro é uma porta para um novo mundo. Prepare-se para embarcar em grandes aventuras literárias!',
-    icon: __SCHOOL__ ? <Mascot size={96} /> : <Sparkles className="w-16 h-16 text-secondary fill-secondary pulse-anim" />
+    icon: <Sparkles className="w-16 h-16 text-secondary fill-secondary pulse-anim" />
   },
   {
     title: 'Sua Estante Mágica 📚',
@@ -34,7 +33,8 @@ export function TourGuide() {
   const [currentStep, setCurrentStep] = useState(0);
 
   useEffect(() => {
-    if (user) {
+    // Na demonstração da escola quem guia é o Tour (src/demo/Roteiro.tsx).
+    if (user && !__SCHOOL__) {
       const tourStatus = localStorage.getItem(`magic_library_tour_${user.uid}`);
       if (tourStatus !== 'completed' && tourStatus !== 'skipped') {
         // Show after a small delay
