@@ -27,6 +27,7 @@ const TeacherPanel = __SCHOOL__ ? React.lazy(() => import('./views/TeacherPanel'
 // Demonstração: HashRouter (funciona em pasta estática) e seletor de aluno.
 const Router: any = __DEMO__ ? HashRouter : BrowserRouter;
 const DemoSwitcher = __DEMO__ ? React.lazy(() => import('./demo/DemoSwitcher')) : null;
+const Roteiro = __SCHOOL__ ? React.lazy(() => import('./demo/Roteiro')) : null;
 
 // Escola (demonstração): a professora entra no painel; os alunos, na própria estante.
 function SchoolHome() {
@@ -101,6 +102,7 @@ export default function App() {
         <CookieBanner />
       </Router>
       {DemoSwitcher && <React.Suspense fallback={null}><DemoSwitcher /></React.Suspense>}
+      {Roteiro && <React.Suspense fallback={null}><Roteiro /></React.Suspense>}
     </AuthProvider>
   );
 }

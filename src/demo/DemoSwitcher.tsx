@@ -22,7 +22,7 @@ export default function DemoSwitcher() {
             {u.displayName} <span className="opacity-70 font-normal">· {u.role === 'teacher' ? 'professora' : u.role === 'guardian' ? 'responsável' : u.grade}</span>
           </button>
         ))}
-        <button onClick={() => { if (window.confirm('Zerar a demonstração?')) { resetDemoDb(); window.location.hash = DEMO_USERS[0].role === 'teacher' ? '#/professor' : '#/dashboard'; window.location.reload(); } }}
+        <button onClick={() => { if (window.confirm('Zerar a demonstração?')) { resetDemoDb(); try { localStorage.removeItem('ml-roteiro-vistos'); } catch { /* sem storage */ } window.location.hash = DEMO_USERS[0].role === 'teacher' ? '#/professor' : '#/dashboard'; window.location.reload(); } }}
           className="px-2 py-1 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer" title="Reiniciar">↺</button>
       </div>
     </div>
