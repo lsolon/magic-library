@@ -1,5 +1,5 @@
 import { db } from './firebase';
-import { collection, query, where, getDocs, doc, getDoc, setDoc } from 'firebase/firestore';
+import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
 
 /**
  * Gamificação focada em LER (e não em cadastrar livros) — regras v3.
@@ -386,14 +386,8 @@ export async function syncUserGamificationStats(userId: string): Promise<Gamific
 
     const stats = calculateStatsFromBooks(userBooks, activity);
 
-    const userRef = doc(db, 'users', userId);
-    await setDoc(userRef, {
-      level: stats.level,
-      xp: stats.xp,
-      stars: stats.stars,
-      updatedAt: new Date()
-    }, { merge: true });
-
+    // Nível, XP e estrelas são calculados aqui, na hora, e NÃO são gravados no perfil:
+    // o firestore.rules não deixa o cliente gravar esses campos (ele poderia se dar XP).
     return stats;
   } catch (err) {
     console.error('Error syncing user gamification stats:', err);
