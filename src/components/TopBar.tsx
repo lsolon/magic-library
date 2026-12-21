@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { safeAvatar } from '../lib/avatars';
 import { cn } from '../lib/utils';
 import { useBand } from '../lib/useBand';
-import { APP_NAME } from '../lib/brand';
+import { APP_NAME, LOGO_URL } from '../lib/brand';
 import { useChatUnread } from '../lib/chatUnread';
 
 export function TopBar(props: any) {
@@ -41,7 +41,7 @@ export function TopBar(props: any) {
           <Link to="/dashboard" className="flex items-center gap-3 cursor-pointer hover:scale-105 transition-transform">
             <h1 className="font-headline-lg-mobile text-primary drop-shadow-sm flex items-center gap-2 whitespace-nowrap">
               <img 
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDva-qK4dyshafW3iHriK_oaoWDV0E5SDZxy3pRs9l10h-O-HsKPwBuNWz4Prq3eOOaSdnkLKpNrmXPhgq97ixztTflLeRNdKbmsb26CcgaTduzvAetWhhndOzY_Lzi4kE-YnxIfiohbpM6LGc-h1go6Xb-IwyzmGtQx2D0B_Z5Eg1jSJR4tTUZ-c91HTq35mzNbENb7_7UeeFiL3Xy1TXAC5OYV4KGNKHa8SJlmnnt_Xz9oUkgLRpTr8qgTEN3Rnk4yAhoWV3WwlNA" 
+                src={LOGO_URL} 
                 alt="Logo" 
                 className="h-8 w-auto" 
               />
