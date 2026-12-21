@@ -97,7 +97,14 @@ service cloud.firestore {
       }
       allow create: if signedIn() && request.auth.uid == userId
         && !request.resource.data.keys().hasAny(['isSubscribed', 'band', 'role'])
+        && statsInicial(request.resource.data)
         && avatarOk(request.resource.data);
+      // xp, level e stars não são gravados pelo cliente: só podem existir no valor inicial
+      // (o app calcula nível/XP na hora; "Limpar Meus Dados" volta ao inicial).
+      function statsInicial(d) {
+        return !d.keys().hasAny(['xp', 'level', 'stars'])
+          || (d.xp == 0 && d.level == 1 && d.stars == 0);
+      }
       // Faixa escolar (fund1 | fund2 | medio): só o administrador define; o aluno não altera.
       function bandOk(d) { return d.band in ['fund1', 'fund2', 'medio']; }
       allow update: if isAdmin()
@@ -105,6 +112,8 @@ service cloud.firestore {
         && bandOk(request.resource.data);
       allow update: if signedIn() && request.auth.uid == userId
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['isSubscribed', 'createdAt', 'band', 'role'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['xp', 'level', 'stars'])
+            || statsInicial(request.resource.data))
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['avatarUrl'])
             || avatarOk(request.resource.data))
         // savedAvatars (legado do gerador de avatar) não pode mais ser gravado
